@@ -36,14 +36,18 @@ class StoriesTableViewController: UITableViewController, StoriesTableViewCellDel
     override func tableView(tableView: UITableView, cellForRowAtIndexPath indexPath: NSIndexPath) -> UITableViewCell {
         
         let cell = tableView.dequeueReusableCellWithIdentifier("cell", forIndexPath: indexPath) as StoriesTableViewCell
-        configureCell(cell, indexPath: indexPath)
+        configureCell(cell, story: stories[indexPath.row])
         cell.delegate = self
         
         return cell
     }
     
-    func configureCell(cell: StoriesTableViewCell, indexPath: NSIndexPath) {
-        var story = stories[indexPath.row]
+    override func tableView(tableView: UITableView, didSelectRowAtIndexPath indexPath: NSIndexPath) {
+        var story = stories[indexPath.row].dictionaryObject
+        self.performSegueWithIdentifier("storiesToArticleSegue", sender: story)
+    }
+    
+    func configureCell(cell: StoriesTableViewCell, story: JSON) {
         
         cell.titleLabel.text = story["title"].string
         cell.authorLabel.text = story["user_display_name"].string
@@ -61,8 +65,9 @@ class StoriesTableViewController: UITableViewController, StoriesTableViewCellDel
         }
         
         if let urlString = story["user_portrait_url"].string? {
-            let URL = NSURL(string: urlString)!
-            cell.avatarImageView.hnk_setImageFromURL(URL)
+            ImageLoader.sharedLoader.imageForUrl(urlString, completionHandler:{(image: UIImage?, url: String) in
+                cell.avatarImageView.image = image
+            })
         }
         else {
             cell.avatarImageView.image = UIImage(named: "content-avatar-default")
@@ -85,5 +90,12 @@ class StoriesTableViewController: UITableViewController, StoriesTableViewCellDel
         var indexPath = tableView.indexPathForCell(cell)
         
         animateButton(cell.commentButton)
+    }
+    
+    override func prepareForSegue(segue: UIStoryboardSegue, sender: AnyObject?) {
+        if segue.identifier == "storiesToArticleSegue" {
+            let articleViewController = segue.destinationViewController as ArticleTableViewController
+            articleViewController.data = sender
+        }
     }
 }
