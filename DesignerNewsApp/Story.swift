@@ -7,5 +7,7 @@
 //
 
 struct Story {
-   
+    let id: String
+    let title: String
+    let comments: [Comment]
 }
